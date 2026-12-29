@@ -1,0 +1,157 @@
+{
+  "selected_model": "finetuned",
+  "selected_checkpoint": "mobilenetv2_finetuned_best.keras",
+  "selection_basis": "Validation set Macro F1 (tie-break: val log loss) in Phase 2",
+  "selected_test_metrics": {
+    "n_samples": 1033,
+    "n_correct": 991,
+    "n_errors": 42,
+    "accuracy": 0.959342,
+    "accuracy_wilson_95ci": [
+      0.945499,
+      0.969781
+    ],
+    "macro_precision": 0.96011,
+    "macro_recall": 0.959213,
+    "macro_f1": 0.959045,
+    "weighted_f1": 0.958985,
+    "log_loss": 0.123647,
+    "macro_roc_auc_ovr": 0.997526,
+    "ece_10bins": 0.01959,
+    "per_class": {
+      "glioma": {
+        "precision": 0.976923,
+        "recall": 0.951311,
+        "f1": 0.963947,
+        "support": 267,
+        "roc_auc_ovr": 0.997697
+      },
+      "meningioma": {
+        "precision": 0.949367,
+        "recall": 0.889328,
+        "f1": 0.918367,
+        "support": 253,
+        "roc_auc_ovr": 0.993144
+      },
+      "notumor": {
+        "precision": 0.988095,
+        "recall": 1.0,
+        "f1": 0.994012,
+        "support": 249,
+        "roc_auc_ovr": 0.999974
+      },
+      "pituitary": {
+        "precision": 0.926056,
+        "recall": 0.996212,
+        "f1": 0.959854,
+        "support": 264,
+        "roc_auc_ovr": 0.999291
+      }
+    },
+    "calibration_bins": [
+      {
+        "bin_center": 0.45,
+        "acc": 1.0,
+        "conf": 0.47073695063591003,
+        "count": 1
+      },
+      {
+        "bin_center": 0.55,
+        "acc": 0.5,
+        "conf": 0.5433618426322937,
+        "count": 12
+      },
+      {
+        "bin_center": 0.6500000000000001,
+        "acc": 0.8,
+        "conf": 0.651256263256073,
+        "count": 10
+      },
+      {
+        "bin_center": 0.75,
+        "acc": 0.6666666666666666,
+        "conf": 0.7515360713005066,
+        "count": 21
+      },
+      {
+        "bin_center": 0.8500000000000001,
+        "acc": 0.7209302325581395,
+        "conf": 0.8579882979393005,
+        "count": 43
+      },
+      {
+        "bin_center": 0.95,
+        "acc": 0.9841437632135307,
+        "conf": 0.9947397708892822,
+        "count": 946
+      }
+    ]
+  },
+  "baseline_posthoc_reference": {
+    "accuracy": 0.910939,
+    "macro_f1": 0.911844,
+    "log_loss": 0.238148,
+    "macro_roc_auc_ovr": 0.986308
+  },
+  "confusion_matrix_counts": [
+    [
+      254,
+      11,
+      2,
+      0
+    ],
+    [
+      6,
+      225,
+      1,
+      21
+    ],
+    [
+      0,
+      0,
+      249,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      263
+    ]
+  ],
+  "top_error_pairs": [
+    {
+      "true": "meningioma",
+      "pred": "pituitary",
+      "count": 21
+    },
+    {
+      "true": "glioma",
+      "pred": "meningioma",
+      "count": 11
+    },
+    {
+      "true": "meningioma",
+      "pred": "glioma",
+      "count": 6
+    },
+    {
+      "true": "glioma",
+      "pred": "notumor",
+      "count": 2
+    },
+    {
+      "true": "meningioma",
+      "pred": "notumor",
+      "count": 1
+    },
+    {
+      "true": "pituitary",
+      "pred": "meningioma",
+      "count": 1
+    }
+  ],
+  "errors_in_phase1_mixed_label_clusters": 3,
+  "mean_conf_correct": 0.98145,
+  "mean_conf_incorrect": 0.823478
+}
