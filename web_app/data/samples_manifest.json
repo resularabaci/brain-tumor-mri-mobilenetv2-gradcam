@@ -1,0 +1,122 @@
+[
+  {
+    "id": "glioma_sample_1",
+    "filename": "glioma_sample_1.jpg",
+    "path": "samples/glioma_sample_1.jpg",
+    "role": "normal",
+    "true_label": "glioma",
+    "keras_pred_label": "glioma",
+    "keras_correct": true,
+    "keras_max_prob": 1.0,
+    "orig_file": "Tr-gl_885.jpg",
+    "note": "Unseen test glioma (median-conf correct scan)"
+  },
+  {
+    "id": "glioma_sample_2",
+    "filename": "glioma_sample_2.jpg",
+    "path": "samples/glioma_sample_2.jpg",
+    "role": "normal",
+    "true_label": "glioma",
+    "keras_pred_label": "glioma",
+    "keras_correct": true,
+    "keras_max_prob": 1.0,
+    "orig_file": "Tr-gl_1039.jpg",
+    "note": "Unseen test glioma (high-conf correct scan)"
+  },
+  {
+    "id": "meningioma_sample_1",
+    "filename": "meningioma_sample_1.jpg",
+    "path": "samples/meningioma_sample_1.jpg",
+    "role": "normal",
+    "true_label": "meningioma",
+    "keras_pred_label": "meningioma",
+    "keras_correct": true,
+    "keras_max_prob": 0.9966,
+    "orig_file": "Tr-me_1288.jpg",
+    "note": "Unseen test meningioma (median-conf correct scan)"
+  },
+  {
+    "id": "meningioma_sample_2",
+    "filename": "meningioma_sample_2.jpg",
+    "path": "samples/meningioma_sample_2.jpg",
+    "role": "normal",
+    "true_label": "meningioma",
+    "keras_pred_label": "meningioma",
+    "keras_correct": true,
+    "keras_max_prob": 1.0,
+    "orig_file": "Tr-me_1.jpg",
+    "note": "Unseen test meningioma (high-conf correct scan)"
+  },
+  {
+    "id": "notumor_sample_1",
+    "filename": "notumor_sample_1.jpg",
+    "path": "samples/notumor_sample_1.jpg",
+    "role": "normal",
+    "true_label": "notumor",
+    "keras_pred_label": "notumor",
+    "keras_correct": true,
+    "keras_max_prob": 0.9999,
+    "orig_file": "Tr-no_1098.jpg",
+    "note": "Unseen test notumor (median-conf correct scan)"
+  },
+  {
+    "id": "notumor_sample_2",
+    "filename": "notumor_sample_2.jpg",
+    "path": "samples/notumor_sample_2.jpg",
+    "role": "normal",
+    "true_label": "notumor",
+    "keras_pred_label": "notumor",
+    "keras_correct": true,
+    "keras_max_prob": 1.0,
+    "orig_file": "Tr-no_228.jpg",
+    "note": "Unseen test notumor (high-conf correct scan)"
+  },
+  {
+    "id": "pituitary_sample_1",
+    "filename": "pituitary_sample_1.jpg",
+    "path": "samples/pituitary_sample_1.jpg",
+    "role": "normal",
+    "true_label": "pituitary",
+    "keras_pred_label": "pituitary",
+    "keras_correct": true,
+    "keras_max_prob": 0.9999,
+    "orig_file": "Tr-pi_965.jpg",
+    "note": "Unseen test pituitary (median-conf correct scan)"
+  },
+  {
+    "id": "pituitary_sample_2",
+    "filename": "pituitary_sample_2.jpg",
+    "path": "samples/pituitary_sample_2.jpg",
+    "role": "normal",
+    "true_label": "pituitary",
+    "keras_pred_label": "pituitary",
+    "keras_correct": true,
+    "keras_max_prob": 1.0,
+    "orig_file": "Tr-pi_1388.jpg",
+    "note": "Unseen test pituitary (high-conf correct scan)"
+  },
+  {
+    "id": "boundary_meningioma_as_pituitary",
+    "filename": "boundary_meningioma_as_pituitary.jpg",
+    "path": "samples/boundary_meningioma_as_pituitary.jpg",
+    "role": "boundary",
+    "true_label": "meningioma",
+    "keras_pred_label": "pituitary",
+    "keras_correct": false,
+    "keras_max_prob": 0.9911,
+    "orig_file": "Tr-me_948.jpg",
+    "note": "Real test error: skull-base meningioma misclassified as pituitary"
+  },
+  {
+    "id": "boundary_glioma_as_meningioma",
+    "filename": "boundary_glioma_as_meningioma.jpg",
+    "path": "samples/boundary_glioma_as_meningioma.jpg",
+    "role": "boundary",
+    "true_label": "glioma",
+    "keras_pred_label": "meningioma",
+    "keras_correct": false,
+    "keras_max_prob": 0.9968,
+    "orig_file": "Tr-gl_751.jpg",
+    "note": "Real test error: glioma misclassified as meningioma"
+  }
+]

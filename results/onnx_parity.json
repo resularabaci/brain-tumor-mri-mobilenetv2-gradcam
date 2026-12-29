@@ -1,0 +1,34 @@
+{
+  "onnx_file": "models/mobilenetv2_brain_mri.onnx",
+  "onnx_size_mb": 8.525,
+  "opset": 15,
+  "ir_version": 8,
+  "input_name": "input_layer",
+  "input_shape": [
+    1,
+    224,
+    224,
+    3
+  ],
+  "output_map": {
+    "conv_features": "conv_features",
+    "gap_embedding": "gap_embedding",
+    "logits": "logits",
+    "probabilities": "probabilities"
+  },
+  "sample_20_agreement": "20/20",
+  "sample_20_max_abs_diff": {
+    "conv_features": 0.0005522,
+    "gap_embedding": 2.575e-05,
+    "logits": 2.193e-05,
+    "probabilities": 3.099e-06,
+    "gradcam": 9.06e-06
+  },
+  "full_test_scans": 1033,
+  "full_test_prediction_agreement": "1033/1033",
+  "full_test_max_prob_diff": 1.58e-05,
+  "keras_test_accuracy": 0.959342,
+  "onnx_test_accuracy": 0.959342,
+  "onnx_cpu_total_sec": 10.37,
+  "onnx_cpu_ms_per_scan": 10.0
+}

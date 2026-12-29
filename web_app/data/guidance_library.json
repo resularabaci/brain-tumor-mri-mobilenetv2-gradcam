@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0.0",
+  "provenance": "Pre-generated offline using an LLM assistant and reviewed against this project's verified Phase 3 evaluation metrics. Runs 100% locally in the browser with no external API calls or exposed credentials.",
+  "disclaimer_short": "Educational research prototype only \u2014 NOT a medical device or clinical diagnosis. Always consult a qualified neuroradiologist or physician.",
+  "disclaimer_full": "This web application demonstrates deep-learning image classification and Grad-CAM explainability on a public academic dataset (Kaggle, CC BY 4.0). Output probabilities reflect visual pattern similarity to training images and cannot confirm or rule out any medical condition. Do not make healthcare decisions based on this tool.",
+  "confidence_tiers": {
+    "high": {
+      "label": "High Confidence",
+      "min_prob": 0.85,
+      "tone": "success",
+      "message": "The model strongly matched visual patterns from this class. High confidence still does not guarantee clinical correctness \u2014 always inspect the Grad-CAM overlay to confirm focus falls inside relevant brain tissue rather than image borders."
+    },
+    "moderate": {
+      "label": "Moderate Confidence \u2014 Review Closely",
+      "min_prob": 0.65,
+      "tone": "warning",
+      "message": "The top class leads, but notable probability remains on competing classes. Compare the top-2 probabilities and switch the Grad-CAM target class selector to see what regions pull the prediction toward each label."
+    },
+    "low": {
+      "label": "Low Confidence \u2014 Ambiguous Slice",
+      "min_prob": 0.0,
+      "tone": "danger",
+      "message": "The model is uncertain on this scan (top probability below 65%). Low-confidence outputs often occur on atypical slices, skull-base boundaries, or out-of-distribution grayscale images. Treat this result as inconclusive."
+    },
+    "rejected": {
+      "label": "Rejected \u2014 Not a Valid Brain MRI",
+      "min_prob": null,
+      "tone": "danger",
+      "message": "The input validation gate blocked this image before reporting a diagnosis. Please upload a standard grayscale axial/coronal/sagittal brain MRI image."
+    }
+  },
+  "classes": {
+    "glioma": {
+      "display_name": "Glioma",
+      "category_badge": "Tumor Class",
+      "summary": "Gliomas are tumors that arise from glial cells, which support and protect neurons inside the brain and spinal cord. They vary widely in appearance, border sharpness, and grade across MRI sequences.",
+      "typical_mri_appearance": "Often seen within the brain parenchyma (intra-axial tissue), sometimes with irregular margins, surrounding swelling (edema), or varying signal intensity.",
+      "gradcam_interpretation": "Check whether the warmest heatmap region overlaps abnormal internal brain tissue rather than skull edges or image padding. Because Grad-CAM is 7\u00d77 upsampled to 224\u00d7224, the highlight indicates a coarse region of influence\u2014not a precise tumor outline.",
+      "common_model_confusions": "On the untouched test set (n=1033), Glioma achieved 96.39% F1 (P=97.69%, R=95.13%). Its main misclassification was Glioma \u2192 Meningioma (11 cases), with 2 cases predicted as No Tumor.",
+      "educational_next_steps": [
+        "Inspect the top-2 class probabilities \u2014 especially Meningioma if the margin is small.",
+        "Verify clinically with multi-sequence MRI (T1, T1+contrast, T2/FLAIR) read by a neuroradiologist.",
+        "Remember a single 2D slice cannot determine tumor grade, molecular markers, or full volume."
+      ],
+      "questions_for_doctor": [
+        "Do the findings appear consistent across different MRI sequences (e.g., T1+contrast and FLAIR)?",
+        "What additional imaging or specialist review (neuro-oncology/radiology) is recommended?",
+        "How do clinical symptoms relate to the region visible on the scan?"
+      ],
+      "faqs": [
+        {
+          "q": "Why might Glioma be confused with Meningioma?",
+          "a": "When a glioma sits near the outer surface of the cortex, its 2D silhouette can resemble a dural-based meningioma without 3D context or contrast-enhancement patterns."
+        },
+        {
+          "q": "Does this prediction indicate tumor grade?",
+          "a": "No. This model outputs only four coarse image categories from single 2D slices and cannot grade tumors (e.g., low-grade vs. high-grade) or assess prognosis."
+        },
+        {
+          "q": "What should the Grad-CAM overlay show?",
+          "a": "Ideal focus falls on an intra-axial lesion area inside the brain contour. Focus on corners or black borders suggests artifact reliance."
+        }
+      ]
+    },
+    "meningioma": {
+      "display_name": "Meningioma",
+      "category_badge": "Tumor Class",
+      "summary": "Meningiomas develop from the meninges, the protective membranes surrounding the brain and spinal cord. Many are slow-growing and well-circumscribed, though location matters significantly.",
+      "typical_mri_appearance": "Typically located outside the brain tissue itself (extra-axial) along the outer surface, falx, or skull base, often appearing rounded with sharper borders on MRI.",
+      "gradcam_interpretation": "Look for warm activation along the outer membrane boundary, cortical edge, or skull-base region. On midline or sellar-area slices, compare Grad-CAM for both Meningioma and Pituitary Tumor.",
+      "common_model_confusions": "Meningioma was the hardest class on the test set (91.84% F1; recall 88.93%). Meningioma \u2192 Pituitary errors accounted for 21 of 42 total mistakes (50.0%), and 6 cases were predicted as Glioma. Always pay extra attention to runner-up probability.",
+      "educational_next_steps": [
+        "Always check the Pituitary and Glioma probabilities because 40 of 42 total test errors involved Meningioma.",
+        "In real radiology, full 3D slice stacks and contrast enhancement patterns help separate meningiomas from pituitary lesions.",
+        "Consult a qualified radiologist or physician for any real imaging interpretation."
+      ],
+      "questions_for_doctor": [
+        "Is the lesion extra-axial (attached to the meninges) rather than within the sellar/pituitary region?",
+        "Are prior scans available to check stability or growth over time?",
+        "Does this finding warrant routine monitoring or specialist evaluation?"
+      ],
+      "faqs": [
+        {
+          "q": "Why did the model confuse Meningioma with Pituitary Tumor most often?",
+          "a": "Both can appear as well-defined masses near the skull base or sellar region on a single 2D slice. Without slice orientation metadata or adjacent slices, their shapes can overlap closely."
+        },
+        {
+          "q": "Are all meningiomas malignant?",
+          "a": "No. In medical literature, most meningiomas are benign (slow-growing), though atypical or malignant subtypes exist \u2014 classification requires proper clinical and pathological evaluation."
+        },
+        {
+          "q": "Why is Meningioma recall (88.93%) lower than other classes?",
+          "a": "Because meningiomas vary widely in location (convexity, skull base, midline), making them visually closer to both pituitary tumors and peripheral gliomas in 2D images."
+        }
+      ]
+    },
+    "pituitary": {
+      "display_name": "Pituitary Tumor",
+      "category_badge": "Tumor Class",
+      "summary": "Pituitary tumors (most commonly pituitary adenomas) grow in the pituitary gland located at the base of the brain inside a small bony cavity called the sella turcica.",
+      "typical_mri_appearance": "Characteristically positioned near the central skull base beneath the optic chiasm. Visual clarity depends strongly on whether the MRI slice is coronal, sagittal, or axial.",
+      "gradcam_interpretation": "In a healthy spatial explanation, warm heatmap focus sits near the central lower skull-base region (sellar area). Activation solely on the top cortex or outer frame should be treated skeptically.",
+      "common_model_confusions": "On the test set, Pituitary achieved 95.99% F1 (recall 99.62%, precision 92.61%). Its lower precision reflects 21 true Meningioma scans mispredicted as Pituitary (only 1 true Pituitary scan was missed).",
+      "educational_next_steps": [
+        "Because false positives from Meningioma accounted for 21 errors, inspect Meningioma probability closely.",
+        "Clinical evaluation of pituitary findings typically combines dedicated thin-slice sellar MRI with hormone testing.",
+        "Seek interpretation from an endocrinologist, radiologist, or neurologist for real cases."
+      ],
+      "questions_for_doctor": [
+        "Was a dedicated high-resolution pituitary/sellar MRI protocol used?",
+        "Should baseline pituitary hormone levels or visual-field checks be discussed?",
+        "Could a skull-base meningioma mimic this appearance on a single image?"
+      ],
+      "faqs": [
+        {
+          "q": "Why is Pituitary recall (99.62%) higher than precision (92.61%)?",
+          "a": "The model rarely missed true pituitary scans (only 1 mistake), but it over-predicted Pituitary on 21 skull-base meningioma scans."
+        },
+        {
+          "q": "Why does slice plane matter for pituitary scans?",
+          "a": "Pituitary adenomas are easiest to localize on midline sagittal and coronal views passing through the sella turcica; off-plane axial slices are much harder to disambiguate."
+        },
+        {
+          "q": "Does the app measure tumor size?",
+          "a": "No. The model outputs class probabilities and a coarse Grad-CAM attention map without millimeter scale calibration or segmentation boundaries."
+        }
+      ]
+    },
+    "notumor": {
+      "display_name": "No Tumor",
+      "category_badge": "No-Tumor Class",
+      "summary": "The model did not match visual patterns associated with glioma, meningioma, or pituitary tumor classes on this single 2D MRI slice.",
+      "typical_mri_appearance": "Symmetric cerebral hemispheres, midline alignment, and absence of obvious focal mass-like distortion on the presented slice.",
+      "gradcam_interpretation": "For 'No Tumor', there is no single lesion to localize \u2014 Grad-CAM typically spreads broadly across normal brain tissue or ventricles. Strong corner/border focus can indicate dataset acquisition cues.",
+      "common_model_confusions": "On the test set, No Tumor reached 99.40% F1 (0 false positives out of 249 healthy scans, 3 tumor scans missed as No Tumor: 2 glioma, 1 meningioma). IMPORTANT CAVEAT: in this public Kaggle dataset, most 'notumor' scans originate from Br35H while tumor scans come primarily from figshare and SARTAJ \u2014 scanner/framing differences may make this score appear optimistically high.",
+      "educational_next_steps": [
+        "Never use a 'No Tumor' model output to rule out a medical concern \u2014 subtle lesions can be missed or lie on a different MRI slice.",
+        "Real-world screening requires evaluating the full 3D scan volume by a qualified radiologist.",
+        "Keep the multi-source dataset caveat (Br35H vs. figshare/SARTAJ) in mind when interpreting 100% recall."
+      ],
+      "questions_for_doctor": [
+        "Are all slices and imaging sequences reviewed together rather than a single selected view?",
+        "If symptoms persist, what follow-up or alternative diagnostic evaluation is appropriate?"
+      ],
+      "faqs": [
+        {
+          "q": "Does 'No Tumor' guarantee the brain scan is completely normal?",
+          "a": "No. The classifier only learned 3 tumor categories from a public dataset. Non-tumor pathologies (stroke, aneurysm, infection, MS) or subtle lesions on other slices are outside its scope."
+        },
+        {
+          "q": "Why is the 'No Tumor' test AUC equal to 1.0000?",
+          "a": "Partly because healthy brain slices look structurally distinct, and partly due to possible source-dataset domain cues (Br35H vs. figshare/SARTAJ). Always evaluate models on external hospital data before trusting near-perfect metrics."
+        },
+        {
+          "q": "Why did 3 tumor scans get labeled 'No Tumor'?",
+          "a": "Two glioma and one meningioma test scans were predicted as No Tumor \u2014 demonstrating why false negatives still occur and human review is mandatory."
+        }
+      ]
+    }
+  },
+  "rejection_messages": {
+    "invalid_file": {
+      "title": "Unsupported or Corrupted File",
+      "explanation": "The browser could not decode this file as a readable image.",
+      "how_to_fix": "Upload a valid PNG, JPG, JPEG, or WebP brain MRI image."
+    },
+    "too_small": {
+      "title": "Image Resolution Too Small",
+      "explanation": "The image is smaller than the minimum 64\u00d764 pixel requirement.",
+      "how_to_fix": "Upload a clearer MRI export (ideally 224\u00d7224 pixels or larger)."
+    },
+    "extreme_aspect_ratio": {
+      "title": "Unusual Aspect Ratio",
+      "explanation": "The width-to-height ratio falls outside typical MRI framing (0.45\u20132.20).",
+      "how_to_fix": "Crop to a single MRI slice instead of uploading a wide banner, contact sheet, or tall screenshot."
+    },
+    "blank_or_low_contrast": {
+      "title": "Blank or Low-Contrast Image",
+      "explanation": "Pixel intensity variation is too low to represent a detailed brain MRI scan.",
+      "how_to_fix": "Choose a properly windowed MRI slice with visible brain anatomy."
+    },
+    "color_photo_non_mri": {
+      "title": "Color Non-MRI Image Detected",
+      "explanation": "Brain MRI images in this dataset are grayscale (median saturation 0.00; 99th percentile 0.52). This upload contains substantial color saturation.",
+      "how_to_fix": "Upload a standard grayscale brain MRI image rather than a color photograph, graphic, or screenshot."
+    },
+    "document_or_white_screenshot": {
+      "title": "Document or Bright Screenshot Detected",
+      "explanation": "Too many pixels are bright white (>235), matching a document page, slide, or inverted image rather than a dark-background MRI.",
+      "how_to_fix": "Upload an un-inverted MRI slice on a dark background without white page borders."
+    },
+    "ood_feature_mismatch": {
+      "title": "Out-of-Distribution Pattern (Not Matching Brain MRI)",
+      "explanation": "The image's 1280-D MobileNetV2 embedding fell below the validation-calibrated cosine similarity threshold against all four MRI class prototypes.",
+      "how_to_fix": "Ensure the upload is a single, centered brain MRI slice (other organs, X-rays, noise, or B&W photos may be rejected)."
+    },
+    "ood_high_energy": {
+      "title": "High Uncertainty / Out-of-Distribution Score",
+      "explanation": "The model's raw logit energy exceeded the validation-calibrated safety bound, indicating unreliable evidence.",
+      "how_to_fix": "Try a clearer single-slice brain MRI image."
+    }
+  },
+  "general_faqs": [
+    {
+      "q": "Can this app replace a doctor or radiologist?",
+      "a": "No. It is a university course prototype built strictly for education and machine-learning explainability on public data."
+    },
+    {
+      "q": "Are uploaded MRI images sent to a server?",
+      "a": "No. Every step \u2014 validation gate, MobileNetV2 inference, Grad-CAM heatmap calculation, and guidance lookup \u2014 runs locally inside your browser using ONNX Runtime Web."
+    },
+    {
+      "q": "How is the Grad-CAM heatmap computed without Python in the browser?",
+      "a": "Because the architecture uses GlobalAveragePooling2D directly followed by a linear Dense(logits) layer, the exact Grad-CAM gradient reduces mathematically to the Dense class weights W[:, c] (verified against Keras GradientTape to 2.98e-07 max error)."
+    },
+    {
+      "q": "How was data leakage prevented during training?",
+      "a": "Before training, an audit caught 322 exact duplicate copies (including 114 Testing rows matching Training) and 424 near-duplicate clusters spanning Kaggle's raw folders. We deduplicated to 6,878 unique scans and applied a stratified group-aware 70/15/15 split."
+    }
+  ]
+}

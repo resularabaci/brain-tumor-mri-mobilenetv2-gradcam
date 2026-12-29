@@ -1,0 +1,302 @@
+{
+  "project_title": "Brain Tumor MRI Classifier with Grad-CAM & Educational Guidance",
+  "architecture": "MobileNetV2 (ImageNet transfer learning -> out_relu -> GAP -> Dropout(0.30) -> Dense(4 logits) -> Softmax)",
+  "classes": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary"
+  ],
+  "display_labels": {
+    "glioma": "Glioma",
+    "meningioma": "Meningioma",
+    "notumor": "No Tumor",
+    "pituitary": "Pituitary Tumor"
+  },
+  "preprocessing": {
+    "resize": [
+      224,
+      224
+    ],
+    "method": "bilinear",
+    "channels": "RGB",
+    "formula": "(pixel_uint8 / 127.5) - 1.0",
+    "range": [
+      -1.0,
+      1.0
+    ]
+  },
+  "onnx": {
+    "onnx_file": "models/mobilenetv2_brain_mri.onnx",
+    "onnx_size_mb": 8.525,
+    "opset": 15,
+    "ir_version": 8,
+    "input_name": "input_layer",
+    "input_shape": [
+      1,
+      224,
+      224,
+      3
+    ],
+    "output_map": {
+      "conv_features": "conv_features",
+      "gap_embedding": "gap_embedding",
+      "logits": "logits",
+      "probabilities": "probabilities"
+    },
+    "sample_20_agreement": "20/20",
+    "sample_20_max_abs_diff": {
+      "conv_features": 0.0005522,
+      "gap_embedding": 2.575e-05,
+      "logits": 2.193e-05,
+      "probabilities": 3.099e-06,
+      "gradcam": 9.06e-06
+    },
+    "full_test_scans": 1033,
+    "full_test_prediction_agreement": "1033/1033",
+    "full_test_max_prob_diff": 1.58e-05,
+    "keras_test_accuracy": 0.959342,
+    "onnx_test_accuracy": 0.959342,
+    "onnx_cpu_total_sec": 10.37,
+    "onnx_cpu_ms_per_scan": 10.0
+  },
+  "dataset_audit": {
+    "source": "Masoud Nickparvar Brain Tumor MRI Dataset (Kaggle, CC BY 4.0)",
+    "raw_total": 7200,
+    "exact_duplicates_removed": 322,
+    "raw_cross_split_leakage_test_rows": 114,
+    "clean_unique_images": 6878,
+    "mixed_label_near_dup_clusters": 25,
+    "split_counts": {
+      "train": {
+        "glioma": 1245,
+        "meningioma": 1178,
+        "notumor": 1159,
+        "pituitary": 1230
+      },
+      "val": {
+        "glioma": 267,
+        "meningioma": 253,
+        "notumor": 249,
+        "pituitary": 264
+      },
+      "test": {
+        "glioma": 267,
+        "meningioma": 253,
+        "notumor": 249,
+        "pituitary": 264
+      }
+    }
+  },
+  "phase2_validation": {
+    "baseline": {
+      "val_accuracy": 0.9303,
+      "val_macro_f1": 0.930245,
+      "val_log_loss": 0.186944,
+      "val_macro_roc_auc_ovr": 0.992088,
+      "val_per_class_f1": {
+        "glioma": 0.920078,
+        "meningioma": 0.875969,
+        "notumor": 0.966601,
+        "pituitary": 0.958333
+      },
+      "epochs_run": 15,
+      "best_val_loss_epoch": 15,
+      "trainable_params": 5124,
+      "train_time_sec": 147.5
+    },
+    "finetuned": {
+      "val_accuracy": 0.96031,
+      "val_macro_f1": 0.960007,
+      "val_log_loss": 0.151924,
+      "val_macro_roc_auc_ovr": 0.99578,
+      "val_per_class_f1": {
+        "glioma": 0.961832,
+        "meningioma": 0.932515,
+        "notumor": 0.982178,
+        "pituitary": 0.963504
+      },
+      "epochs_run": 17,
+      "best_val_loss_epoch": 11,
+      "trainable_params": 1668484,
+      "train_time_sec": 962.7
+    },
+    "delta_val_accuracy": 0.03001,
+    "delta_val_macro_f1": 0.029762,
+    "selected_model": "finetuned"
+  },
+  "phase3_test": {
+    "baseline_posthoc_ref": {
+      "accuracy": 0.910939,
+      "macro_f1": 0.911844,
+      "log_loss": 0.238148,
+      "macro_roc_auc_ovr": 0.986308
+    },
+    "selected": {
+      "n_samples": 1033,
+      "n_correct": 991,
+      "n_errors": 42,
+      "accuracy": 0.959342,
+      "accuracy_wilson_95ci": [
+        0.945499,
+        0.969781
+      ],
+      "macro_precision": 0.96011,
+      "macro_recall": 0.959213,
+      "macro_f1": 0.959045,
+      "weighted_f1": 0.958985,
+      "log_loss": 0.123647,
+      "macro_roc_auc_ovr": 0.997526,
+      "ece_10bins": 0.01959,
+      "per_class": {
+        "glioma": {
+          "precision": 0.976923,
+          "recall": 0.951311,
+          "f1": 0.963947,
+          "support": 267,
+          "roc_auc_ovr": 0.997697
+        },
+        "meningioma": {
+          "precision": 0.949367,
+          "recall": 0.889328,
+          "f1": 0.918367,
+          "support": 253,
+          "roc_auc_ovr": 0.993144
+        },
+        "notumor": {
+          "precision": 0.988095,
+          "recall": 1.0,
+          "f1": 0.994012,
+          "support": 249,
+          "roc_auc_ovr": 0.999974
+        },
+        "pituitary": {
+          "precision": 0.926056,
+          "recall": 0.996212,
+          "f1": 0.959854,
+          "support": 264,
+          "roc_auc_ovr": 0.999291
+        }
+      },
+      "calibration_bins": [
+        {
+          "bin_center": 0.45,
+          "acc": 1.0,
+          "conf": 0.47073695063591003,
+          "count": 1
+        },
+        {
+          "bin_center": 0.55,
+          "acc": 0.5,
+          "conf": 0.5433618426322937,
+          "count": 12
+        },
+        {
+          "bin_center": 0.6500000000000001,
+          "acc": 0.8,
+          "conf": 0.651256263256073,
+          "count": 10
+        },
+        {
+          "bin_center": 0.75,
+          "acc": 0.6666666666666666,
+          "conf": 0.7515360713005066,
+          "count": 21
+        },
+        {
+          "bin_center": 0.8500000000000001,
+          "acc": 0.7209302325581395,
+          "conf": 0.8579882979393005,
+          "count": 43
+        },
+        {
+          "bin_center": 0.95,
+          "acc": 0.9841437632135307,
+          "conf": 0.9947397708892822,
+          "count": 946
+        }
+      ]
+    },
+    "confusion_matrix_counts": [
+      [
+        254,
+        11,
+        2,
+        0
+      ],
+      [
+        6,
+        225,
+        1,
+        21
+      ],
+      [
+        0,
+        0,
+        249,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        263
+      ]
+    ],
+    "top_error_pairs": [
+      {
+        "true": "meningioma",
+        "pred": "pituitary",
+        "count": 21
+      },
+      {
+        "true": "glioma",
+        "pred": "meningioma",
+        "count": 11
+      },
+      {
+        "true": "meningioma",
+        "pred": "glioma",
+        "count": 6
+      },
+      {
+        "true": "glioma",
+        "pred": "notumor",
+        "count": 2
+      },
+      {
+        "true": "meningioma",
+        "pred": "notumor",
+        "count": 1
+      },
+      {
+        "true": "pituitary",
+        "pred": "meningioma",
+        "count": 1
+      }
+    ],
+    "errors_in_mixed_label_clusters": 3
+  },
+  "limitations": [
+    "No patient IDs are provided in the public Kaggle dataset, so splits are near-duplicate group-aware rather than verified patient-level.",
+    "Dataset combines figshare, SARTAJ, and Br35H (used for 'notumor'); acquisition/scanner differences can create source-domain shortcuts.",
+    "Meningioma and pituitary tumors accounted for 21 of 42 test errors (50.0%) due to visual overlap on 2D slices near the skull base.",
+    "Pixel + 1280-D cosine OOD gating blocks synthetic anomalies (9/9) and colorful photos, but real-world grayscale non-MRI photos or other medical scans (e.g., X-ray, CT) may still require human verification.",
+    "Predictions operate on single 2D MRI slices rather than full 3D volumetric DICOM series with clinical metadata."
+  ],
+  "web_figures": [
+    "augmentation_preview.png",
+    "baseline_vs_finetuned_curves.png",
+    "class_distribution.png",
+    "confidence_calibration.png",
+    "confusion_matrix.png",
+    "duplicate_examples.png",
+    "gradcam_correct_examples.jpg",
+    "gradcam_error_analysis.jpg",
+    "ood_gate_distributions.png",
+    "per_class_metrics.png",
+    "roc_curves.png",
+    "sample_mri_grid.jpg",
+    "val_comparison_bar.png"
+  ]
+}
