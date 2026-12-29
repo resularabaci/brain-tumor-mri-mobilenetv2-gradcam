@@ -1,0 +1,14 @@
+### `requirements.txt` (repo root — training/export reproduction)
+
+```text
+tensorflow>=2.16
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+matplotlib>=3.8
+seaborn>=0.13
+opencv-python-headless>=4.9
+pillow>=10.2
+tf2onnx>=1.16
+onnx>=1.15
+onnxruntime>=1.17
