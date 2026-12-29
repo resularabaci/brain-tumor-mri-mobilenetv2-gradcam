@@ -1,0 +1,44 @@
+{
+  "dataset_slug": "masoudnickparvar/brain-tumor-mri-dataset",
+  "seed": 42,
+  "raw_total_files": 7200,
+  "raw_valid_images": 7200,
+  "corrupt_or_unrecognized": 0,
+  "raw_exact_cross_split_hashes": 111,
+  "raw_exact_cross_split_test_rows": 114,
+  "exact_dup_label_conflict_hashes": 0,
+  "exact_duplicates_removed": 322,
+  "clean_unique_images": 6878,
+  "near_dup_edges_hamming_le_4": 4923,
+  "near_dup_clusters_spanning_orig_splits": 424,
+  "mixed_label_near_dup_clusters": 25,
+  "total_clusters": 4755,
+  "color_modes": {
+    "RGB": 4129,
+    "L": 3067,
+    "RGBA": 3,
+    "P": 1
+  },
+  "mean_sat_median": 0.0,
+  "mean_sat_p99": 0.52,
+  "split_counts": {
+    "train": {
+      "glioma": 1245,
+      "meningioma": 1178,
+      "notumor": 1159,
+      "pituitary": 1230
+    },
+    "val": {
+      "glioma": 267,
+      "meningioma": 253,
+      "notumor": 249,
+      "pituitary": 264
+    },
+    "test": {
+      "glioma": 267,
+      "meningioma": 253,
+      "notumor": 249,
+      "pituitary": 264
+    }
+  }
+}
