@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brain Tumor MRI Classifier — MobileNetV2 &amp; Grad-CAM</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">MRI</div>
+        <div>
+          <h1>Brain Tumor MRI Classifier</h1>
+          <p class="subtitle">MobileNetV2 Transfer Learning &middot; Closed-Form Grad-CAM &middot; In-Browser ONNX</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="badge badge-edu">Educational Prototype Only</span>
+        <span id="model-status" class="badge badge-status" role="status" aria-live="polite">
+          <span id="status-dot" class="status-dot loading"></span>
+          <span id="status-text">Initializing model&hellip;</span>
+        </span>
+      </div>
+    </div>
+    <nav class="tab-nav" aria-label="Dashboard sections">
+      <div class="container tab-nav-inner">
+        <button type="button" class="tab-btn active" data-tab="analyze" aria-selected="true">Analyze MRI</button>
+        <button type="button" class="tab-btn" data-tab="metrics" aria-selected="false">Model Performance</button>
+        <button type="button" class="tab-btn" data-tab="dataset" aria-selected="false">Dataset &amp; Limitations</button>
+        <button type="button" class="tab-btn" data-tab="qa" aria-selected="false">QA Test Guide</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <div id="protocol-warning" class="alert alert-danger hidden" role="alert">
+      <strong>Local Server Required:</strong> Opening <code>index.html</code> directly via <code>file://</code> blocks browser access to local JSON and ONNX files. Serve this folder via HTTP (for example <code>python -m http.server 8000</code>) or open the hosted Hugging Face Space.
+    </div>
+
+    <div class="disclaimer-strip">
+      <strong>Clinical Disclaimer:</strong> This application is an academic deep-learning prototype trained on public data (Kaggle, CC BY 4.0). It is <strong>not</strong> a medical device or clinical diagnosis. All inference runs locally inside your browser — uploaded images are never sent to a server.
+    </div>
+
+    <!-- ==================== TAB 1: ANALYZE MRI ==================== -->
+    <section id="tab-analyze" class="tab-panel active">
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2>1. Select an Unseen Test Scan or Upload Your Own MRI</h2>
+            <p class="muted">Supports PNG, JPG, JPEG, or WebP grayscale brain MRI slices (single 2D slice, minimum 64&times;64 px).</p>
+          </div>
+          <button type="button" id="btn-clear" class="btn btn-secondary btn-sm">Reset / Clear</button>
+        </div>
+
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Upload brain MRI image">
+          <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,.png,.jpg,.jpeg,.webp,.bmp" hidden />
+          <div class="drop-icon" aria-hidden="true">&#8682;</div>
+          <p class="drop-title">Drag &amp; drop a brain MRI image here</p>
+          <p class="muted">or</p>
+          <button type="button" id="btn-browse" class="btn btn-primary">Choose Image File</button>
+        </div>
+
+        <div class="samples-block">
+          <div class="samples-group">
+            <h3>Standard Unseen Test Samples <span class="muted">(2 per class from held-out test split)</span></h3>
+            <div id="samples-normal" class="sample-grid"></div>
+          </div>
+          <div class="samples-group">
+            <h3>Challenging Boundary Error Cases <span class="muted">(real test-set mistakes for error analysis)</span></h3>
+            <div id="samples-boundary" class="sample-grid sample-grid-boundary"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="input-meta-bar" class="meta-bar hidden">
+        <span id="input-filename" class="meta-strong"></span>
+        <span id="input-dims" class="muted"></span>
+        <span id="input-role-badge" class="badge"></span>
+      </div>
+
+      <div id="analysis-empty" class="card empty-state">
+        <p class="empty-title">No scan loaded yet</p>
+        <p class="muted">Click any unseen test MRI sample above or upload an image file to run validation checks, MobileNetV2 inference, Grad-CAM localization, and educational guidance.</p>
+      </div>
+
+      <div id="analysis-loading" class="card empty-state hidden" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loading-text" class="empty-title">Running validation gate and ONNX inference&hellip;</p>
+      </div>
+
+      <!-- REJECTION CARD (shown when image fails file decode or OOD gate) -->
+      <div id="rejection-card" class="card rejection-card hidden" role="alert">
+        <div class="rejection-head">
+          <span class="badge badge-danger">Input Rejected</span>
+          <h2 id="reject-title">Image Rejected</h2>
+        </div>
+        <p id="reject-explanation" class="reject-body"></p>
+        <p class="reject-fix"><strong>How to fix:</strong> <span id="reject-fix"></span></p>
+        <div class="subpanel">
+          <h3>Measured Validation Gate Telemetry</h3>
+          <div id="reject-telemetry" class="telemetry-grid"></div>
+          <p class="muted tiny-note">No tumor classification or Grad-CAM diagnosis is shown for rejected inputs.</p>
+        </div>
+      </div>
+
+      <!-- ACCEPTED RESULTS WORKSPACE -->
+      <div id="results-workspace" class="hidden">
+        <div class="results-grid">
+          <!-- Left: Prediction & Probabilities -->
+          <div class="card">
+            <div class="card-header-row">
+              <h2>2. Classification Output</h2>
+              <span id="pred-tier-badge" class="badge"></span>
+            </div>
+
+            <div class="pred-hero">
+              <div>
+                <div class="muted small-label">Top Predicted Class</div>
+                <div id="pred-label" class="pred-label-text">&mdash;</div>
+              </div>
+              <div class="pred-conf-wrap">
+                <div id="pred-confidence" class="pred-conf-text">&mdash;</div>
+                <div id="pred-latency" class="muted tiny-note"></div>
+              </div>
+            </div>
+
+            <div id="pred-sample-truth" class="truth-banner hidden"></div>
+
+            <h3>Class Probabilities</h3>
+            <div id="prob-bars" class="prob-bars"></div>
+            <p id="runnerup-note" class="muted tiny-note"></p>
+
+            <details class="telemetry-details">
+              <summary>
+                <span>Validation Gate Telemetry</span>
+                <span id="gate-summary-badge" class="badge badge-success">Passed</span>
+              </summary>
+              <div id="gate-telemetry" class="telemetry-grid"></div>
+            </details>
+          </div>
+
+          <!-- Right: Grad-CAM Visualizations -->
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h2>3. Grad-CAM Visual Explanation</h2>
+                <p class="muted small-text">Exact logit Grad-CAM on <code>out_relu</code> (7&times;7) upsampled bilinearly to 224&times;224 with Jet colormap.</p>
+              </div>
+              <button type="button" id="btn-download-png" class="btn btn-secondary btn-sm">Download 3-Panel PNG</button>
+            </div>
+
+            <div class="cam-controls">
+              <label class="control-item">
+                <span>Explain class:</span>
+                <select id="cam-target-select"></select>
+              </label>
+              <label class="control-item slider-item">
+                <span>Overlay opacity: <strong id="opacity-value">45%</strong></span>
+                <input id="opacity-slider" type="range" min="0" max="100" value="45" />
+              </label>
+            </div>
+
+            <div class="canvas-grid">
+              <figure class="canvas-card">
+                <canvas id="canvas-original" width="224" height="224"></canvas>
+                <figcaption>Preprocessed MRI (224&times;224)</figcaption>
+              </figure>
+              <figure class="canvas-card">
+                <canvas id="canvas-heatmap" width="224" height="224"></canvas>
+                <figcaption>Grad-CAM: <span id="cam-target-label">&mdash;</span></figcaption>
+              </figure>
+              <figure class="canvas-card">
+                <canvas id="canvas-overlay" width="224" height="224"></canvas>
+                <figcaption>Blended Overlay</figcaption>
+              </figure>
+            </div>
+            <div class="jet-legend">
+              <span>Low influence (0.0)</span>
+              <div class="jet-bar" aria-hidden="true"></div>
+              <span>High influence (1.0)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Educational Guidance Panel -->
+        <div class="card guidance-card">
+          <div class="card-header-row">
+            <div>
+              <h2>4. Educational Guidance &amp; Context</h2>
+              <p class="muted small-text">Confidence-aware explanations sourced offline from a structured LLM-authored library (no external API calls).</p>
+            </div>
+            <span class="badge badge-neutral">Offline Library v1.0</span>
+          </div>
+
+          <div id="guidance-tier-banner" class="alert"></div>
+
+          <div class="guidance-grid">
+            <div class="guidance-box">
+              <h3>Overview</h3>
+              <p id="guidance-summary"></p>
+              <h4>Typical MRI Appearance</h4>
+              <p id="guidance-appearance"></p>
+            </div>
+            <div class="guidance-box">
+              <h3>How to Read Grad-CAM Here</h3>
+              <p id="guidance-gradcam"></p>
+              <h4>Known Model Confusion Pattern</h4>
+              <p id="guidance-confusion"></p>
+            </div>
+            <div class="guidance-box">
+              <h3>Suggested Educational Next Steps</h3>
+              <ul id="guidance-next-steps" class="clean-list"></ul>
+            </div>
+            <div class="guidance-box">
+              <h3>Questions to Discuss with a Clinician</h3>
+              <ul id="guidance-doctor-qs" class="clean-list"></ul>
+            </div>
+          </div>
+
+          <div class="faq-section">
+            <h3>Class-Specific FAQs</h3>
+            <div id="guidance-class-faqs" class="faq-list"></div>
+            <h3 class="mt-lg">General Project FAQs</h3>
+            <div id="guidance-general-faqs" class="faq-list"></div>
+          </div>
+
+          <div class="provenance-footer">
+            <p id="guidance-provenance" class="muted tiny-note"></p>
+            <p id="guidance-disclaimer" class="muted tiny-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MODEL PERFORMANCE ==================== -->
+    <section id="tab-metrics" class="tab-panel">
+      <div class="card">
+        <h2>Evaluation Summary (Untouched Test Split)</h2>
+        <p class="muted">Model selection was locked strictly on the Validation set (<code>n = 1,033</code>); test metrics below were computed once on the held-out Test split (<code>n = 1,033</code>).</p>
+        <div id="metrics-kpis" class="kpi-grid"></div>
+      </div>
+
+      <div class="two-col-cards">
+        <div class="card">
+          <h3>Stage 1 Baseline vs. Stage 2 Fine-Tuned</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Model / Split</th>
+                  <th>Accuracy</th>
+                  <th>Macro F1</th>
+                  <th>Log Loss</th>
+                  <th>Macro AUC</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Per-Class Test Breakdown</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-Score</th>
+                  <th>AUC</th>
+                  <th>n</th>
+                </tr>
+              </thead>
+              <tbody id="perclass-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col-cards">
+        <div class="card">
+          <h3>Test Confusion Matrix (Counts &amp; Row Recall %)</h3>
+          <div id="cm-container" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <h3>Top Misclassification Pairs</h3>
+          <ul id="top-errors-list" class="clean-list"></ul>
+          <p class="muted tiny-note mt-sm">Meningioma &rarr; Pituitary overlap reflects 2D skull-base ambiguity without slice orientation or 3D context.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Training, Evaluation &amp; Grad-CAM Figures <span class="muted">(click any chart to zoom)</span></h3>
+        <div id="eval-gallery" class="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DATASET & LIMITATIONS ==================== -->
+    <section id="tab-dataset" class="tab-panel">
+      <div class="card">
+        <h2>Phase 1 Data Hygiene &amp; Leak-Free Split Audit</h2>
+        <p class="muted">Source: Masoud Nickparvar Brain Tumor MRI Dataset (Kaggle, CC BY 4.0 — curated from figshare, SARTAJ, and Br35H).</p>
+        <div id="dataset-kpis" class="kpi-grid"></div>
+        <h3>Clean Stratified Group-Aware Split (70% / 15% / 15%)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Split</th>
+                <th>Glioma</th>
+                <th>Meningioma</th>
+                <th>No Tumor</th>
+                <th>Pituitary</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="split-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col-cards">
+        <div class="card">
+          <h3>Known Limitations &amp; Clinical Caveats</h3>
+          <ul id="limitations-list" class="clean-list spaced-list"></ul>
+        </div>
+        <div class="card">
+          <h3>OOD Rejection Gate Transparency Note</h3>
+          <div id="gate-honesty-box" class="alert alert-warning"></div>
+          <p class="muted tiny-note">Thresholds were calibrated strictly on the Validation set and frozen training prototypes — never tuned against the Test set.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Dataset Audit &amp; Augmentation Figures <span class="muted">(click any chart to zoom)</span></h3>
+        <div id="dataset-gallery" class="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: QA TEST GUIDE ==================== -->
+    <section id="tab-qa" class="tab-panel">
+      <div class="card">
+        <h2>Deployment QA Test Matrix</h2>
+        <p class="muted">Covers normal, boundary, invalid, and corrupted input scenarios for the live demonstration rubric.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Test Input</th>
+                <th>Expected Behavior</th>
+              </tr>
+            </thead>
+            <tbody id="qa-matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2>Live Session Test Log</h2>
+            <p class="muted small-text">Every sample click and file upload tested in this browser tab is recorded here for easy verification.</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" id="btn-export-log" class="btn btn-secondary btn-sm">Export Log CSV</button>
+            <button type="button" id="btn-clear-log" class="btn btn-secondary btn-sm">Clear Log</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Source</th>
+                <th>File / Sample</th>
+                <th>Dims</th>
+                <th>Status</th>
+                <th>Prediction / Reason</th>
+                <th>Conf</th>
+                <th>Latency</th>
+              </tr>
+            </thead>
+            <tbody id="qa-log-tbody"></tbody>
+          </table>
+        </div>
+        <p id="qa-log-empty" class="muted center-note">No scans tested in this session yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Brain Tumor MRI Classifier &middot; MobileNetV2 + Grad-CAM + ONNX Runtime Web</span>
+      <span>
+        Code: MIT &middot; Dataset: Kaggle CC BY 4.0 &middot;
+        <a href="https://github.com/resularabaci/brain-tumor-mri-mobilenetv2-gradcam" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      </span>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Zoomed figure">
+    <div class="lightbox-inner">
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close zoomed figure">&times;</button>
+      <img id="lightbox-img" src="" alt="Zoomed evaluation figure" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+</body>
+</html>
