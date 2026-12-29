@@ -221,3 +221,25 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datasets & raw downloads (never commit 7,000+ MRI images to Git)
+data/
+*.zip
+*.tar.gz
+
+# Large or temporary model checkpoints
+*.h5
+*.keras
+models/checkpoints/
+*_savedmodel/
+
+# Secrets, tokens & environment files
+.env
+kaggle.json
+*secret*
+*token*
+
+# Colab / Jupyter / OS clutter
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
