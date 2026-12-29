@@ -1,0 +1,44 @@
+{
+  "seed": 42,
+  "img_size": 224,
+  "batch_size": 32,
+  "val_samples": 1033,
+  "test_set_status": "UNTOUCHED (reserved for Phase 3)",
+  "stage1_baseline": {
+    "val_accuracy": 0.9303,
+    "val_macro_f1": 0.930245,
+    "val_log_loss": 0.186944,
+    "val_macro_roc_auc_ovr": 0.992088,
+    "val_per_class_f1": {
+      "glioma": 0.920078,
+      "meningioma": 0.875969,
+      "notumor": 0.966601,
+      "pituitary": 0.958333
+    },
+    "epochs_run": 15,
+    "best_val_loss_epoch": 15,
+    "trainable_params": 5124,
+    "train_time_sec": 147.5
+  },
+  "stage2_finetuned": {
+    "val_accuracy": 0.96031,
+    "val_macro_f1": 0.960007,
+    "val_log_loss": 0.151924,
+    "val_macro_roc_auc_ovr": 0.99578,
+    "val_per_class_f1": {
+      "glioma": 0.961832,
+      "meningioma": 0.932515,
+      "notumor": 0.982178,
+      "pituitary": 0.963504
+    },
+    "epochs_run": 17,
+    "best_val_loss_epoch": 11,
+    "trainable_params": 1668484,
+    "train_time_sec": 962.7
+  },
+  "delta_val_accuracy": 0.03001,
+  "delta_val_macro_f1": 0.029762,
+  "delta_val_log_loss": -0.03502,
+  "selected_model": "finetuned",
+  "selected_checkpoint": "mobilenetv2_finetuned_best.keras"
+}
